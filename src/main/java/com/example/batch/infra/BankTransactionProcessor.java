@@ -1,7 +1,7 @@
 package com.example.batch.infra;
 
 import com.example.batch.model.BankTransaction;
-import org.jspecify.annotations.Nullable;
+import com.example.batch.model.BankTransactionInput;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 
@@ -9,22 +9,26 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+
 @Component
-public class BankTransactionProcessor  implements ItemProcessor<BankTransaction, BankTransaction> {
+public class BankTransactionProcessor
+        implements ItemProcessor<BankTransactionInput, BankTransaction> {
+
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy-HH:mm");
+
     @Override
-    public @Nullable BankTransaction process(BankTransaction bankTransaction) throws Exception {
+    public BankTransaction process(BankTransactionInput input) {
         LocalDateTime parsedDate = LocalDateTime.parse(
-                bankTransaction.getStrDate(),
-                DATE_FORMAT
-        );
+                input.transactionDate(), DATE_FORMAT);
 
-        Date transactionDate = Date.from(
-                parsedDate.atZone(ZoneId.systemDefault()).toInstant()
-        );
-
-        bankTransaction.setTransactionDate(transactionDate);
-        return bankTransaction;
+        BankTransaction transaction = new BankTransaction();
+        transaction.setAccountID(input.accountNumber());
+        transaction.setStrDate(input.transactionDate());
+        transaction.setTransactionDate(Date.from(
+                parsedDate.atZone(ZoneId.systemDefault()).toInstant()));
+        transaction.setTransactionType(input.transactionType());
+        transaction.setAmount(input.transactionAmount().doubleValue());
+        return transaction;
     }
 }

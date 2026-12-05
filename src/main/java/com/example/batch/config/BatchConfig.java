@@ -1,13 +1,47 @@
 package com.example.batch.config;
 
-import lombok.AllArgsConstructor;
-import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+import com.example.batch.infra.BankTransactionProcessor;
+import com.example.batch.infra.BankTransactionWriter;
+import com.example.batch.model.BankTransaction;
+import com.example.batch.model.BankTransactionInput;
+import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @EnableBatchProcessing
-@AllArgsConstructor
 public class BatchConfig {
-  //  private final jobBuilderFactory jobBuilderFactory;
+
+    @Bean
+    public Step bankTransactionStep(
+            JobRepository jobRepository,
+            PlatformTransactionManager transactionManager,
+            FlatFileItemReader<BankTransactionInput> bankTransactionReader,
+            BankTransactionProcessor bankTransactionProcessor,
+            BankTransactionWriter bankTransactionWriter) {
+
+        return new StepBuilder("bankTransactionStep", jobRepository)
+                .<BankTransactionInput, BankTransaction>chunk(100)
+                .transactionManager(transactionManager)
+                .reader(bankTransactionReader)
+                .processor(bankTransactionProcessor)
+                .writer(bankTransactionWriter)
+                .build();
+    }
+    @Bean
+    public Job bankTransactionJob(
+            JobRepository jobRepository,
+            Step bankTransactionStep) {
+        return new JobBuilder("bankTransactionJob", jobRepository)
+                .start(bankTransactionStep)
+                .build();
+    }
 }
+
