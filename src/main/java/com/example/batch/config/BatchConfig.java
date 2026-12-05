@@ -9,5 +9,5 @@ import org.springframework.context.annotation.Configuration;
 @EnableBatchProcessing
 @AllArgsConstructor
 public class BatchConfig {
-
+  //  private final jobBuilderFactory jobBuilderFactory;
 }

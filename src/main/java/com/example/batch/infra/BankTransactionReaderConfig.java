@@ -14,7 +14,7 @@ public class BankTransactionReaderConfig {
     @Bean
     public FlatFileItemReader<BankTransactionInput> bankTransactionReader(
             LineMapper<BankTransactionInput> bankTransactionLineMapper) {
-        var reader = new FlatFileItemReader<BankTransactionInput>(bankTransactionLineMapper);
+        var reader = new FlatFileItemReader<>(bankTransactionLineMapper);
         reader.setName("bankTransactionReader");
         reader.setResource(new ClassPathResource("data.csv"));
         reader.setLinesToSkip(1);
@@ -44,5 +44,5 @@ public class BankTransactionReaderConfig {
         return lineMapper;
     }
 
-    
+
 }
