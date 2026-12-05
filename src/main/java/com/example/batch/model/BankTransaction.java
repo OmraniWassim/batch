@@ -1,4 +1,4 @@
-﻿package com.example.batch.model;
+package com.example.batch.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
