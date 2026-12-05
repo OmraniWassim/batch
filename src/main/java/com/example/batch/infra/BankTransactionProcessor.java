@@ -28,7 +28,8 @@ public class BankTransactionProcessor
         transaction.setTransactionDate(Date.from(
                 parsedDate.atZone(ZoneId.systemDefault()).toInstant()));
         transaction.setTransactionType(input.transactionType());
-        transaction.setAmount(input.transactionAmount().doubleValue());
+        transaction.setAmount(input.transactionAmount().doubleValue()*0.98);
+
         return transaction;
     }
 }
