@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
@@ -28,19 +29,32 @@ public class BatchConfig {
     private static final Logger log = LoggerFactory.getLogger(BatchConfig.class);
 
     @Bean
+    public ThreadPoolTaskExecutor batchTaskExecutor() {
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(4);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(1000);
+        executor.setThreadNamePrefix("batch-worker-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        return executor;
+    }
+
+    @Bean
     public Step bankTransactionStep(
             JobRepository jobRepository,
             PlatformTransactionManager transactionManager,
             FlatFileItemReader<BankTransactionInput> bankTransactionReader,
             BankTransactionProcessor bankTransactionProcessor,
-            BankTransactionWriter bankTransactionWriter) {
+            BankTransactionWriter bankTransactionWriter,
+            ThreadPoolTaskExecutor batchTaskExecutor) {
 
         return new StepBuilder("bankTransactionStep", jobRepository)
-                .<BankTransactionInput, BankTransaction>chunk(100)
+                .<BankTransactionInput, BankTransaction>chunk(1000)
                 .transactionManager(transactionManager)
                 .reader(bankTransactionReader)
                 .processor(bankTransactionProcessor)
                 .writer(bankTransactionWriter)
+                .taskExecutor(batchTaskExecutor)
                 .build();
     }
 
